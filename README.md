@@ -30,57 +30,87 @@ O foco principal do projeto é identificar padrões temporais, territoriais e cl
 # 📂 Estrutura do Projeto
 
 ```bash
-Queimadas-Bahia-Analytics/
+QueimadasINPE/
 │
-├── dashboard/
-│   └── queimadas_dashboard.pbix
+├── dados/                         # CSVs exportados do BDQueimadas (INPE), um por ano
 │
 ├── sql/
-│   ├── vw_queimadas_unificadas
-│   └── vw_queimadas_tratadas.sql
-│   
+│   ├── carga_tabelas.sql          # cria e carrega as tabelas bdqueimadas_AAAA
+│   ├── vw_queimadas_unificadas.sql
+│   └── vw_queimadas_tratadas.sql  # view consumida pelo Power BI
 │
-├── assets/
-│   ├── pagina1.png
-│   ├── pagina2.png
-│   ├── pagina3.png
-│   ├── pagina4.png
-│   └── pagina5.png
+├── dashboard/
+│   ├── queimadas_dashboard.pbip   # abrir este arquivo no Power BI Desktop
+│   ├── queimadas_dashboard.Report/        # páginas e visuais (texto, versionável)
+│   └── queimadas_dashboard.SemanticModel/ # modelo e medidas DAX em TMDL
 │
-├── docs/
-│   └── dicionario_dados.md
+├── assets/                        # prints das páginas
 │
 └── README.md
 ```
+
+O dashboard está salvo no formato **PBIP** (Power BI Project): modelo, medidas e visuais ficam em arquivos de texto, então cada mudança aparece no histórico do Git.
+
+---
+
+# ▶️ Como Reproduzir
+
+1. Crie um banco `Queimadas` no PostgreSQL.
+2. Na raiz do repositório, rode os scripts na ordem:
+
+```bash
+psql -h localhost -U postgres -d Queimadas -f sql/carga_tabelas.sql
+psql -h localhost -U postgres -d Queimadas -f sql/vw_queimadas_unificadas.sql
+psql -h localhost -U postgres -d Queimadas -f sql/vw_queimadas_tratadas.sql
+```
+
+3. Abra `dashboard/queimadas_dashboard.pbip` no Power BI Desktop e clique em **Atualizar**.
 
 ---
 
 # 🔄 Processo ETL
 
-Durante o processo de ETL foram realizados:
+* Tabelas anuais carregadas com tipos explícitos (`carga_tabelas.sql`);
+* `vw_queimadas_unificadas`: une os anos listando as colunas (sem `SELECT *`, que casa colunas pela posição);
+* `vw_queimadas_tratadas`:
+  * converte a data/hora de **UTC** (padrão do INPE) para o **horário da Bahia (UTC-3)**: cerca de 3,3 mil detecções mudavam de mês por causa do fuso;
+  * remove 79 linhas duplicadas idênticas;
+  * troca o código `-999` ("sem informação") por `NULL`;
+  * cria `data`, `ano` e `mes` como inteiros/data (antes chegavam como decimais no Power BI);
+  * marca o **satélite de referência** (`satelite_referencia`).
 
-* Tratamento de valores inválidos (`-999` → `NULL`);
-* Conversão de tipos de dados;
-* Criação das colunas de Ano e Mês;
-* Padronização dos campos;
-* Construção da view na qual unifica todos as tabelas dos anos `vw_queimadas_unificadas`;
-* Construção da view analítica `vw_queimadas_tratadas`;
-* Preparação dos dados para análise no Power BI.
+## 🛰 Por que usar o satélite de referência
+
+O arquivo do INPE traz **todas as detecções de todos os satélites**. O mesmo fogo é detectado por vários satélites, e o conjunto de satélites muda com o tempo:
+
+| | Linhas no arquivo | Só AQUA_M-T (referência) |
+|---|---:|---:|
+| 2019–2025 | 1.729.440 | **72.628** |
+
+* O NOAA-21 começou a aparecer em 2024 (+56 mil detecções/ano);
+* O GOES-19 substituiu o GOES-16 em 2025.
+
+Somar tudo infla o total em cerca de 24 vezes e cria "tendências" que são só mudança de satélites. Por isso, como faz o próprio INPE para comparar períodos, **todas as medidas do dashboard usam apenas o AQUA_M-T**. A medida `Detecções (todos satélites)` continua disponível para quem quiser ver o volume bruto.
 
 ---
 
 # 📊 Indicadores e Métricas
 
-Os principais KPIs utilizados no dashboard foram:
+| Medida | Definição |
+|---|---|
+| Total Focos | Focos do satélite de referência (AQUA_M-T) |
+| Detecções (todos satélites) | Todas as linhas, todos os satélites |
+| Detecções por Foco | Detecções ÷ Total Focos |
+| Risco Médio | Média do risco de fogo (0 a 1) nos focos |
+| FRP Médio | Potência radiativa média do fogo (MW) |
+| Dia Sem Chuva Médio | Média de dias sem chuva antes do foco |
+| Precipitação Média | Chuva (mm) no dia e local do foco |
+| Focos Alto Risco / Focos Risco Crítico / % Focos Risco Crítico | Focos por faixa de risco do INPE |
+| Crescimento % | Variação contra o mesmo período do ano anterior |
 
-* Total de Focos
-* Risco Médio
-* Focos de Alto Risco
-* Focos Críticos
-* FRP Médio
-* Média de Dias sem Chuva
-* Precipitação Média
-* Crescimento Temporal de Queimadas
+Faixas de risco (INPE): Mínimo < 0,15 ≤ Baixo < 0,40 ≤ Médio < 0,70 ≤ Alto < 0,95 ≤ Crítico. Focos sem informação de risco ficam em **"Sem dado"** (antes caíam em "Mínimo" por engano).
+
+> Atenção na leitura: o risco é medido **onde houve foco**. Ver ~83% dos focos em risco "Crítico" mostra que o fogo acontece onde está seco, não que todo o estado esteja em risco crítico.
 
 ---
 
@@ -89,13 +119,13 @@ Os principais KPIs utilizados no dashboard foram:
 ## 🟩 Página 1 — Visão Geral
 
 * KPIs principais;
-* Evolução temporal dos focos;
-* Classificação de risco;
+* Focos por ano;
+* Focos por classificação de risco;
 * Visão executiva do cenário.
 
 ---
 
-## 🟨 Página 2 — Sazonalidade
+## 🟨 Página 2 — Tendência Temporal
 
 * Análise temporal das queimadas;
 * Comparação mensal entre anos;
@@ -103,7 +133,7 @@ Os principais KPIs utilizados no dashboard foram:
 
 ---
 
-## 🟦 Página 3 — Análise Territorial
+## 🟦 Página 3 — Distribuição Geográfica
 
 * Municípios com maior concentração de focos;
 * Comparação de FRP médio por bioma;
@@ -111,15 +141,15 @@ Os principais KPIs utilizados no dashboard foram:
 
 ---
 
-## 🟪 Página 4 — Exploração Detalhada
+## 🟪 Página 4 — Ranking de Municípios
 
 * Tabela analítica interativa;
 * Segmentação por município, bioma e ano;
-* Evolução temporal do município selecionado.
+* Focos por ano do município selecionado.
 
 ---
 
-## 🟥 Página 5 — Clima e Correlação
+## 🟥 Página 5 — Risco e Clima
 
 * Relação entre precipitação, risco e focos;
 * Relação entre dias sem chuva e intensidade das queimadas;
@@ -129,11 +159,15 @@ Os principais KPIs utilizados no dashboard foram:
 
 # 📌 Principais Insights
 
-* Os focos de queimadas apresentam forte comportamento sazonal;
-* Períodos com menor precipitação tendem a apresentar maior concentração de focos;
-* Municípios específicos concentram grande parte das ocorrências;
-* Maiores períodos sem chuva estão associados ao aumento do risco de fogo;
-* O FRP médio evidencia diferenças na intensidade das queimadas entre regiões e biomas.
+Números com o satélite de referência (AQUA_M-T):
+
+* **Sazonalidade forte:** setembro e outubro concentram 61% dos focos do ano;
+* **2021 foi o pior ano** (14.359 focos), quase o dobro de 2019 (7.371); 2025 ficou em 12.089;
+* **Concentração territorial:** os 10 municípios com mais focos somam 38% do total, quase todos no oeste baiano (Cerrado), puxados por Formosa do Rio Preto (4.609);
+* Períodos com menor precipitação e mais dias sem chuva coincidem com mais focos e risco mais alto;
+* O FRP médio no Cerrado (~103 MW) é bem maior que na Caatinga (~61 MW) e na Mata Atlântica (~39 MW).
+
+> Os prints abaixo são da versão anterior, que somava todos os satélites. Os números atuais são os desta seção.
 
 ---
 

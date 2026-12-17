@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "d4154e057c9c57609e60",
+  "position": {
+    "x": 24,
+    "y": 92,
+    "z": 0,
+    "height": 116,
+    "width": 1232,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public vw_queimadas_tratadas"
+                    }
+                  },
+                  "Property": "Total Focos"
+                }
+              },
+              "queryRef": "public vw_queimadas_tratadas.Total Focos",
+              "nativeQueryRef": "Total Focos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public vw_queimadas_tratadas"
+                    }
+                  },
+                  "Property": "% Focos Risco Crítico"
+                }
+              },
+              "queryRef": "public vw_queimadas_tratadas.% Focos Risco Crítico",
+              "nativeQueryRef": "% Focos Risco Crítico"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public vw_queimadas_tratadas"
+                    }
+                  },
+                  "Property": "FRP Médio"
+                }
+              },
+              "queryRef": "public vw_queimadas_tratadas.FRP Médio",
+              "nativeQueryRef": "FRP Médio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public vw_queimadas_tratadas"
+                    }
+                  },
+                  "Property": "Dia Sem Chuva Médio"
+                }
+              },
+              "queryRef": "public vw_queimadas_tratadas.Dia Sem Chuva Médio",
+              "nativeQueryRef": "Dia Sem Chuva Médio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public vw_queimadas_tratadas"
+                    }
+                  },
+                  "Property": "Municípios com Focos"
+                }
+              },
+              "queryRef": "public vw_queimadas_tratadas.Municípios com Focos",
+              "nativeQueryRef": "Municípios com Focos"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "public vw_queimadas_tratadas"
+                  }
+                },
+                "Property": "Total Focos"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "outline": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

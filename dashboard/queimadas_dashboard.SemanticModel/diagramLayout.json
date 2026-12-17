@@ -1,0 +1,61 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 198,
+            "y": 94.5
+          },
+          "nodeIndex": "public vw_queimadas_tratadas",
+          "nodeLineageTag": "6ae25970-61f0-4b00-b10c-5d4e0d72427a",
+          "size": {
+            "height": 300,
+            "width": 249
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 689,
+            "y": 130.5
+          },
+          "nodeIndex": "Calendário",
+          "nodeLineageTag": "030689fe-b53e-49ea-ade6-d0d1451afbf4",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 487,
+            "y": 442.5
+          },
+          "nodeIndex": "Tabela Risco",
+          "nodeLineageTag": "8b8a3dfb-e4c3-44db-a5ae-86239728d793",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

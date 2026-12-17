@@ -1,0 +1,337 @@
+table 'public vw_queimadas_tratadas'
+	lineageTag: 6ae25970-61f0-4b00-b10c-5d4e0d72427a
+
+	/// Focos detectados pelo satélite de referência do INPE (AQUA_M-T). É a contagem usada para comparar períodos e regiões.
+	measure 'Total Focos' =
+			
+			CALCULATE(
+			    COUNTROWS('public vw_queimadas_tratadas'),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: #,0
+		lineageTag: c4c186bd-1f5c-433f-88ef-bf22e0b2e637
+
+	measure 'Risco Médio' =
+			
+			CALCULATE(
+			    AVERAGE('public vw_queimadas_tratadas'[riscofogo]),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: 0.00
+		lineageTag: b885c0dd-a57e-49c1-abf3-4448be4462b0
+
+	/// Potência radiativa média do fogo (MW), só do satélite de referência: cada sensor mede FRP com resolução diferente.
+	measure 'FRP Médio' =
+			
+			CALCULATE(
+			    AVERAGE('public vw_queimadas_tratadas'[frp]),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: #,0.0
+		lineageTag: 52fb8128-3ead-47bf-8266-406b7d7c5a0b
+
+	measure 'Dia Sem Chuva Médio' =
+			
+			CALCULATE(
+			    AVERAGE('public vw_queimadas_tratadas'[diasemchuva]),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: #,0.0
+		lineageTag: 29b62820-e30b-40a0-a63b-77847599c19a
+
+	/// Chuva (mm) no dia e local de cada foco, não a chuva média da região.
+	measure 'Precipitação Média' =
+			
+			CALCULATE(
+			    AVERAGE('public vw_queimadas_tratadas'[precipitacao]),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: 0.00
+		lineageTag: 391ac8f3-a724-40fa-985c-bbd38f109ece
+
+	measure 'Focos Alto Risco' =
+			
+			CALCULATE(
+			    [Total Focos],
+			    KEEPFILTERS('public vw_queimadas_tratadas'[Classificação Risco] = "Alto")
+			)
+		formatString: #,0
+		lineageTag: da54f0da-338e-4455-96c1-3c2c8f4dd85d
+
+	measure 'Focos Ano Anterior' =
+			
+			CALCULATE(
+			    [Total Focos],
+			    SAMEPERIODLASTYEAR('Calendário'[Date])
+			)
+		formatString: #,0
+		lineageTag: dd78d15b-c802-43d4-b505-fbe178c6f128
+
+	/// Variação em relação ao mesmo período do ano anterior. Fica em branco em 2019 (sem ano anterior).
+	measure 'Crescimento %' =
+			
+			VAR Anterior = [Focos Ano Anterior]
+			RETURN
+			    IF(NOT ISBLANK(Anterior), DIVIDE([Total Focos] - Anterior, Anterior))
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: bd74f03d-0869-43c7-8154-82b0cb69dc05
+
+	measure 'Ranking Municipio' =
+			
+			RANKX(
+			    ALLSELECTED('public vw_queimadas_tratadas'[Municipio]),
+			    [Total Focos],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 6e3edecd-02b7-4da4-ac8c-27b03ba6a7e8
+
+	measure 'Focos Risco Crítico' =
+			
+			CALCULATE(
+			    [Total Focos],
+			    KEEPFILTERS('public vw_queimadas_tratadas'[Classificação Risco] = "Crítico")
+			)
+		formatString: #,0
+		lineageTag: 7d5f5fde-a2d0-4c5e-9892-e0c2c1b77ea0
+
+	measure 'Municipio Top' =
+			
+			VAR Tabela =
+			    TOPN(
+			        1,
+			        ADDCOLUMNS(
+			            VALUES('public vw_queimadas_tratadas'[Municipio]),
+			            "@Focos", [Total Focos]
+			        ),
+			        [@Focos], DESC
+			    )
+			RETURN
+			MAXX(Tabela, 'public vw_queimadas_tratadas'[Municipio])
+		lineageTag: ef2e5bf6-02b1-4a00-9615-7f8f6be46d21
+
+	measure 'Focos Municipio Top' =
+			
+			CALCULATE(
+			    [Total Focos],
+			    TOPN(1, VALUES('public vw_queimadas_tratadas'[Municipio]), [Total Focos])
+			)
+		formatString: #,0
+		lineageTag: 58bd0128-19ac-410e-99c8-9767a3114211
+
+	measure 'Municípios com Focos' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT('public vw_queimadas_tratadas'[Municipio]),
+			    KEEPFILTERS('public vw_queimadas_tratadas'[satelite_referencia] = TRUE())
+			)
+		formatString: 0
+		lineageTag: 282143bf-8408-4f7c-90f0-d15b9a6e7613
+
+	/// Todas as detecções de todos os satélites. O mesmo fogo aparece várias vezes; não use para comparar anos.
+	measure 'Detecções (todos satélites)' = COUNTROWS('public vw_queimadas_tratadas')
+		formatString: #,0
+		lineageTag: c5f8ca51-4cc7-4d68-8187-6dd0a15cc84f
+
+	/// Quantas detecções (todos os satélites) existem para cada foco do satélite de referência.
+	measure 'Detecções por Foco' = DIVIDE([Detecções (todos satélites)], [Total Focos])
+		formatString: 0.0
+		lineageTag: 73016ca6-3e91-46e4-8e87-131bf421ce11
+
+	measure '% Focos Risco Crítico' = DIVIDE([Focos Risco Crítico], [Total Focos])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f91b7e59-9a71-4458-be9b-6e4d1cf3872e
+
+	/// Fatia dos focos da seleção que estão no município com mais focos.
+	measure '% Focos Municipio Top' = DIVIDE([Focos Municipio Top], [Total Focos])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5628dc2f-8371-4cd3-9003-94a512592e0f
+
+	/// Data e hora no horário local da Bahia (UTC-3); a view já converte do UTC do INPE.
+	column datahora
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c837762a-1731-4486-bed4-b29fde9e4877
+		summarizeBy: none
+		sourceColumn: datahora
+
+		variation Variation
+			isDefault
+			relationship: 6a9433e2-f334-4776-9cd5-33bd7f4525a6
+			defaultHierarchy: LocalDateTable_396820ee-6606-4d04-bb09-f1099170ab18.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: ef419bb3-396c-4c77-92e2-c589ad47abd9
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 91615b1e-1993-44c7-a262-b9592fb29320
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column satelite
+		dataType: string
+		lineageTag: 6bc04f5a-4129-4f0e-8cbe-dd666a052cf4
+		summarizeBy: none
+		sourceColumn: satelite
+
+		annotation SummarizationSetBy = Automatic
+
+	column Municipio
+		dataType: string
+		lineageTag: fcf5a44e-bf8c-494e-a98c-f35f8469645d
+		summarizeBy: none
+		sourceColumn: Municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bioma
+		dataType: string
+		lineageTag: a0c2ed4f-bcbd-4dd9-8ed6-38826b64960a
+		summarizeBy: none
+		sourceColumn: Bioma
+
+		annotation SummarizationSetBy = Automatic
+
+	column diasemchuva
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c02c94f-3971-437b-b60e-4cd5345de74c
+		summarizeBy: none
+		sourceColumn: diasemchuva
+
+		annotation SummarizationSetBy = User
+
+	column precipitacao
+		dataType: double
+		lineageTag: c3fb7d81-7d81-4d41-96ef-913f0ecd2b07
+		summarizeBy: none
+		sourceColumn: precipitacao
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column riscofogo
+		dataType: double
+		lineageTag: 707dc838-0656-4aa3-81cf-01139c835ac2
+		summarizeBy: none
+		sourceColumn: riscofogo
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column frp
+		dataType: double
+		lineageTag: 3d0ec467-0f27-490a-996e-ad132b82fb63
+		summarizeBy: none
+		sourceColumn: frp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column latitude
+		dataType: double
+		lineageTag: 5cbab3c1-ae7f-4f84-b83e-afe4a4327420
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 1e090fe9-eb31-444a-bf18-98adc31d2912
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Faixas de risco de fogo do INPE. Risco sem informação (-999 no INPE) vira "Sem dado", em vez de cair em "Mínimo".
+	column 'Classificação Risco' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK('public vw_queimadas_tratadas'[riscofogo]), "Sem dado",
+			    'public vw_queimadas_tratadas'[riscofogo] < 0.15, "Mínimo",
+			    'public vw_queimadas_tratadas'[riscofogo] < 0.40, "Baixo",
+			    'public vw_queimadas_tratadas'[riscofogo] < 0.70, "Médio",
+			    'public vw_queimadas_tratadas'[riscofogo] < 0.95, "Alto",
+			    "Crítico"
+			)
+		lineageTag: 45cd1d89-6f45-4a17-b084-e6b7f6f35640
+		summarizeBy: none
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordem Risco' =
+			
+			SWITCH(
+			    'public vw_queimadas_tratadas'[Classificação Risco],
+			    "Mínimo", 1,
+			    "Baixo", 2,
+			    "Médio", 3,
+			    "Alto", 4,
+			    "Crítico", 5,
+			    6
+			)
+		formatString: 0
+		lineageTag: 6a0cc946-8c09-4c20-a98c-02a5a1e72391
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Data
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 71d3c6a9-4de2-47ca-9ad4-0a0de8f6e8a9
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Verdadeiro quando a detecção é do AQUA_M-T, o satélite de referência do INPE.
+	column satelite_referencia
+		dataType: boolean
+		lineageTag: 9eaf18f3-059e-4a5d-bbc9-6488d9c4bb15
+		summarizeBy: none
+		sourceColumn: satelite_referencia
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'public vw_queimadas_tratadas' = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("localhost", "Queimadas"),
+				    public_vw_queimadas_tratadas = Fonte{[Schema="public",Item="vw_queimadas_tratadas"]}[Data],
+				    #"Colunas Renomeadas" = Table.RenameColumns(public_vw_queimadas_tratadas,{{"bioma", "Bioma"}, {"municipio", "Municipio"}})
+				in
+				    #"Colunas Renomeadas"
+
+	annotation PBI_ResultType = Table
+

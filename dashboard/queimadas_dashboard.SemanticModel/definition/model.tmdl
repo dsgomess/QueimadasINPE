@@ -1,0 +1,23 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["public vw_queimadas_tratadas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'public vw_queimadas_tratadas'
+ref table DateTableTemplate_7fcbb632-cec0-41bc-8aaf-d21f5e3dae5d
+ref table LocalDateTable_396820ee-6606-4d04-bb09-f1099170ab18
+ref table Calendário
+ref table LocalDateTable_ecf63fb7-2ca3-4efd-a06c-a088131919c3
+ref table 'Tabela Risco'
+
+ref cultureInfo pt-BR
+

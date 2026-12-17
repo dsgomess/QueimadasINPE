@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "queimadas_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c0a0cdfa-27c3-4135-ac2e-50a196a7ff2f"
+  }
+}

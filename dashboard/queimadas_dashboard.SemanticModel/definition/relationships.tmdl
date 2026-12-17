@@ -1,0 +1,18 @@
+relationship 6a9433e2-f334-4776-9cd5-33bd7f4525a6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'public vw_queimadas_tratadas'.datahora
+	toColumn: LocalDateTable_396820ee-6606-4d04-bb09-f1099170ab18.Date
+
+relationship 1a4a68ca-213f-4993-9eb5-2be84d874c51
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendário.Date
+	toColumn: LocalDateTable_ecf63fb7-2ca3-4efd-a06c-a088131919c3.Date
+
+relationship 11c72373-34c4-d85a-0ec5-61e9aa4ac70d
+	fromColumn: 'public vw_queimadas_tratadas'.Data
+	toColumn: Calendário.Date
+
+relationship b06137e4-0fed-d217-3eb9-07b5923eb9bf
+	fromColumn: 'public vw_queimadas_tratadas'.'Classificação Risco'
+	toColumn: 'Tabela Risco'.'Classificação Risco'
+

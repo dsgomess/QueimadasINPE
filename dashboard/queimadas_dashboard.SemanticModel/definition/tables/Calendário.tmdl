@@ -1,0 +1,69 @@
+table Calendário
+	lineageTag: 030689fe-b53e-49ea-ade6-d0d1451afbf4
+
+	measure 'Focos YTD' =
+			
+			CALCULATE(
+			    [Total Focos],
+			    DATESYTD('Calendário'[Date])
+			)
+		formatString: 0
+		lineageTag: e643100c-f37a-41b0-9924-f80112900373
+
+	column Date
+		formatString: General Date
+		lineageTag: d38af08e-ae5f-434d-a692-c8ce2f2b6047
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 1a4a68ca-213f-4993-9eb5-2be84d874c51
+			defaultHierarchy: LocalDateTable_ecf63fb7-2ca3-4efd-a06c-a088131919c3.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		formatString: 0
+		lineageTag: 9a591a85-643b-49c2-8adb-3d0c137af205
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		formatString: 0
+		lineageTag: 8c414a2c-d7cd-4a5a-9150-8a8d08f1074f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome Mes'
+		lineageTag: 06d7696c-57f1-4d4d-b148-c08419c65433
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Nome Mes]
+		sortByColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendário = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        DATE(YEAR(MIN('public vw_queimadas_tratadas'[Data])), 1, 1),
+				        DATE(YEAR(MAX('public vw_queimadas_tratadas'[Data])), 12, 31)
+				    ),
+				    "Ano", YEAR([Date]),
+				    "Mes", MONTH([Date]),
+				    "Nome Mes", FORMAT([Date], "MMM")
+				)
+
+	annotation PBI_Id = b51bccbbc0e541dd8fed379013737d18
+

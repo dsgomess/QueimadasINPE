@@ -1,0 +1,40 @@
+table 'Tabela Risco'
+	lineageTag: 8b8a3dfb-e4c3-44db-a5ae-86239728d793
+
+	column 'Classificação Risco'
+		lineageTag: 9593e558-d092-4b40-9327-bc6c369a115b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Classificação Risco]
+		sortByColumn: 'Ordem Risco'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordem Risco'
+		formatString: 0
+		lineageTag: e2245741-28a1-455d-a647-35e963c10304
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ordem Risco]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Tabela Risco' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Classificação Risco", STRING,
+				    "Ordem Risco", INTEGER,
+				    {
+				        {"Mínimo", 1},
+				        {"Baixo", 2},
+				        {"Médio", 3},
+				        {"Alto", 4},
+				        {"Crítico", 5},
+				        {"Sem dado", 6}
+				    }
+				)
+
+	annotation PBI_Id = 5cef24f06ea84635b5957b194ff4bd4b
+
