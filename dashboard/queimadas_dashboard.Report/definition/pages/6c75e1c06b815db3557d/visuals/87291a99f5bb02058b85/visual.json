@@ -251,7 +251,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mapa de Focos (cada ponto = 1 foco)'"
+                  "Value": "'Mapa de Focos por Bioma (amostra dos pontos)'"
                 }
               }
             },

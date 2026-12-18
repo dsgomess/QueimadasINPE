@@ -84,9 +84,6 @@
                 }
               }
             }
-          },
-          "selector": {
-            "metadata": "public vw_queimadas_tratadas.Total Focos"
           }
         }
       ],

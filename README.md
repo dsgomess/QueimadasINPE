@@ -110,7 +110,7 @@ Somar tudo infla o total em cerca de 24 vezes e cria "tendências" que são só 
 
 Faixas de risco (INPE): Mínimo < 0,15 ≤ Baixo < 0,40 ≤ Médio < 0,70 ≤ Alto < 0,95 ≤ Crítico. Focos sem informação de risco ficam em **"Sem dado"** (antes caíam em "Mínimo" por engano).
 
-> Atenção na leitura: o risco é medido **onde houve foco**. Ver ~83% dos focos em risco "Crítico" mostra que o fogo acontece onde está seco, não que todo o estado esteja em risco crítico.
+> Atenção na leitura: o risco é medido **onde houve foco**. Ver 82,5% dos focos em risco "Crítico" mostra que o fogo acontece onde está seco, não que todo o estado esteja em risco crítico.
 
 ---
 
@@ -120,40 +120,41 @@ Faixas de risco (INPE): Mínimo < 0,15 ≤ Baixo < 0,40 ≤ Médio < 0,70 ≤ Al
 
 * KPIs principais;
 * Focos por ano;
-* Focos por classificação de risco;
-* Visão executiva do cenário.
+* Focos por mês (sazonalidade);
+* Focos por classificação de risco.
 
 ---
 
 ## 🟨 Página 2 — Tendência Temporal
 
-* Análise temporal das queimadas;
-* Comparação mensal entre anos;
-* Relação entre risco médio e dias sem chuva.
+* Focos por mês, com uma linha por ano;
+* Risco de fogo médio por mês;
+* Dias sem chuva médios por mês.
 
 ---
 
 ## 🟦 Página 3 — Distribuição Geográfica
 
-* Municípios com maior concentração de focos;
-* Comparação de FRP médio por bioma;
-* Distribuição territorial das queimadas.
+* Mapa de pontos dos focos, colorido por bioma;
+* Top 10 municípios por focos;
+* FRP médio por bioma.
 
 ---
 
 ## 🟪 Página 4 — Ranking de Municípios
 
-* Tabela analítica interativa;
-* Segmentação por município, bioma e ano;
+* Município com mais focos e sua fatia do total;
+* Tabela com a posição de cada município no ranking;
+* Filtros por ano, município, classificação de risco e bioma;
 * Focos por ano do município selecionado.
 
 ---
 
 ## 🟥 Página 5 — Risco e Clima
 
-* Relação entre precipitação, risco e focos;
-* Relação entre dias sem chuva e intensidade das queimadas;
-* Correlação entre variáveis climáticas.
+* Focos por bioma e classificação de risco;
+* Dias sem chuva, focos e FRP médio por ano;
+* Risco médio e precipitação média por mês.
 
 ---
 
@@ -167,31 +168,29 @@ Números com o satélite de referência (AQUA_M-T):
 * Períodos com menor precipitação e mais dias sem chuva coincidem com mais focos e risco mais alto;
 * O FRP médio no Cerrado (~103 MW) é bem maior que na Caatinga (~61 MW) e na Mata Atlântica (~39 MW).
 
-> Os prints abaixo são da versão anterior, que somava todos os satélites. Os números atuais são os desta seção.
-
 ---
 
 # 🖼 Prévia do Dashboard
 
-## Página 1
+## Visão Geral
 
-<img src="assets/Pagina1.jpg" width="900">
+<img src="assets/Pagina1.jpg" alt="Página Visão Geral do dashboard" width="900">
 
-## Página 2
+## Tendência Temporal
 
-<img src="assets/Pagina2.jpg" width="900">
+<img src="assets/Pagina2.jpg" alt="Página Tendência Temporal do dashboard" width="900">
 
-## Página 3
+## Distribuição Geográfica
 
-<img src="assets/Pagina3.jpg" width="900">
+<img src="assets/Pagina3.jpg" alt="Página Distribuição Geográfica do dashboard" width="900">
 
-## Página 4
+## Ranking de Municípios
 
-<img src="assets/Pagina4.jpg" width="900">
+<img src="assets/Pagina4.jpg" alt="Página Ranking de Municípios do dashboard" width="900">
 
-## Página 5
+## Risco e Clima
 
-<img src="assets/Pagina5.jpg" width="900">
+<img src="assets/Pagina5.jpg" alt="Página Risco e Clima do dashboard" width="900">
 
 ---
 

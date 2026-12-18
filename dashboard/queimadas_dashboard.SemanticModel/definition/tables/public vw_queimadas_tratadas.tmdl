@@ -76,14 +76,18 @@ table 'public vw_queimadas_tratadas'
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: bd74f03d-0869-43c7-8154-82b0cb69dc05
 
+	/// Posição do município por número de focos. Em branco na linha de total e em municípios sem focos.
 	measure 'Ranking Municipio' =
 			
-			RANKX(
-			    ALLSELECTED('public vw_queimadas_tratadas'[Municipio]),
-			    [Total Focos],
-			    ,
-			    DESC,
-			    DENSE
+			IF(
+			    HASONEVALUE('public vw_queimadas_tratadas'[Municipio]) && NOT ISBLANK([Total Focos]),
+			    RANKX(
+			        ALLSELECTED('public vw_queimadas_tratadas'[Municipio]),
+			        [Total Focos],
+			        ,
+			        DESC,
+			        DENSE
+			    )
 			)
 		formatString: 0
 		lineageTag: 6e3edecd-02b7-4da4-ac8c-27b03ba6a7e8

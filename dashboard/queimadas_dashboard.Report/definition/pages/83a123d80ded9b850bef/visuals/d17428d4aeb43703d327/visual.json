@@ -45,20 +45,6 @@
             },
             {
               "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "public vw_queimadas_tratadas"
-                    }
-                  },
-                  "Property": "Bioma"
-                }
-              },
-              "queryRef": "public vw_queimadas_tratadas.bioma",
-              "nativeQueryRef": "Bioma"
-            },
-            {
-              "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
